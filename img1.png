@@ -1,0 +1,83 @@
+/**
+ * IIA_TP1.pde
+ *
+ * Main entry point for the IIA TP1 simulation.
+ * Initializes the grid, loads an evaluation image, instantiates agents,
+ * and orchestrates rendering and agent updates each frame.
+ *
+ * NOTE: Do not change the window size.
+ */
+
+PImage img;
+Grid grid;
+Agent agent;
+
+boolean drawGrid = true;
+boolean drawVisited = false;
+boolean showInfo = false;
+
+// Simulation speed in frames per second
+int frame_rate = 50;
+PFont font;
+
+void setup() {
+  background(255);
+  size(800, 800); // DO NOT CHANGE THE WINDOW SIZE
+  font = createFont("AkzidenzGrotesk.otf", 13);
+
+  int agent_size = 20; // grid cell size in pixels
+  grid = new Grid(width, height, agent_size, "images/img6.png");
+
+  // Instantiate agent
+  // agent = new Thresholder(new PVector(0, 0), agent_size, color(200, 200, 200));
+  // agent = new BrightnessSmoother(new PVector(0, 0), agent_size, color(200, 200, 200));
+  // agent = new ColorFlattener(new PVector(0, 0), agent_size, color(127, 127, 127));
+  // agent = new RedFilter(new PVector(0, 0), agent_size, color(200, 200, 200));
+  // agent = new DiagonalEdge(new PVector(0, 0), agent_size, color(0, 0, 0));
+  
+   agent = new GroupCustom(new PVector(0, 0), agent_size, color(0, 0, 0)); 
+  // experimentar agente GroupCustom com img6
+
+  frameRate(frame_rate);
+}
+
+// Renders the scene each frame: draws the image, the grid overlay,
+// visited cells, and updates/draws the agent, followed by the info panel.
+void draw() {
+  background(255);
+
+  grid.drawImage();
+  if (drawGrid)
+    grid.drawGrid();
+
+  if (drawVisited)
+    agent.drawVisited();
+
+  agent.update();
+  agent.draw();
+
+  drawInfo();
+}
+
+// Handles keyboard input: 'G' toggles the grid,
+// 'V' toggles visited-cell display, Space toggles the info panel,
+// and 's' saves an image of the current frame.
+void keyPressed() {
+  if ((key == 'g') || (key == 'G')) drawGrid = !drawGrid;
+  else if ((key == 'v') || (key == 'V')) drawVisited = !drawVisited;
+  else if (key == ' ') showInfo = !showInfo;
+  else if ((key == 's') || (key == 'S')) saveFrame("frame-###.png");
+}
+
+// Clicking the menu area toggles the info panel; clicking elsewhere pauses the simulation.
+void mousePressed() {
+  if ((mouseX < 60) && (mouseY < 20))
+    showInfo = !showInfo;
+  else
+  noLoop();
+}
+
+// Resumes the simulation when the mouse button is released.
+void mouseReleased() {
+  loop();
+}
